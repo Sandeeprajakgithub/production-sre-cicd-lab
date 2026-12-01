@@ -29,16 +29,34 @@ pipeline {
                 sh 'venv/bin/pytest -v'
             }
         }
+        
+        // stage('SonarQube Analysis') {
+        //     steps {
+        //         withSonarQubeEnv('SonarQube') {
+        //             sh '''
+        //                 sonar-scanner \
+        //                 -Dsonar.projectKey=production-sre-cicd-lab \
+        //                 -Dsonar.sources=. \
+        //                 -Dsonar.exclusions=venv/**,**/__pycache__/**,**/.pytest_cache/** \
+        //                 -Dsonar.python.version=3.12
+        //             '''
+        //         }
+        //     }
+        // }
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                        sonar-scanner \
-                        -Dsonar.projectKey=production-sre-cicd-lab \
-                        -Dsonar.sources=. \
-                        -Dsonar.exclusions=venv/**,**/__pycache__/**,**/.pytest_cache/** \
-                        -Dsonar.python.version=3.12
-                    '''
+                script {
+                    def scannerHome = tool 'sonar-scanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=production-sre-cicd-lab \
+                            -Dsonar.sources=. \
+                            -Dsonar.exclusions=venv/**,**/__pycache__/**,**/.pytest_cache/** \
+                            -Dsonar.python.version=3.12
+                        """
+                    }
                 }
             }
         }
