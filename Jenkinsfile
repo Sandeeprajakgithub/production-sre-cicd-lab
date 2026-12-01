@@ -29,5 +29,10 @@ pipeline {
                 sh 'venv/bin/pytest -v'
             }
         }
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t flask-cicd-app:$BUILD_NUMBER .'
+            }
+        }
     }
 }
