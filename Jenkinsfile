@@ -34,5 +34,21 @@ pipeline {
                 sh 'docker build -t flask-cicd-app:$BUILD_NUMBER .'
             }
         }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USERNAME',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        docker login -u "$DOCKER_USERNAME" --password-stdin <<< "$DOCKER_PASSWORD"
+                        docker tag flask-cicd-app:$BUILD_NUMBER dockerrajak/flask-cicd-app:$BUILD_NUMBER
+                        docker push dockerrajak/flask-cicd-app:$BUILD_NUMBER
+                    '''
+                }
+            }
+        }
     }
 }
