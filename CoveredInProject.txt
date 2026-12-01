@@ -1,0 +1,11 @@
+Project progress
+Completed
+- Python Flask application
+- Health endpoint
+- Automated testing with Pytest
+- Git version control
+- GitHub repository
+- Dockerfile
+- Docker image build
+- Container lifecycle management
+- Docker Hub image publishing

@@ -13,16 +13,20 @@ pipeline {
                 sh 'python3 --version'
             }
         }
-
+        stage('Create Virutal environment'){
+            steps {
+                sh 'python3 -m venv venv'
+            }
+        }
         stage('Install Dependencies') {
             steps {
-                sh 'python3 -m pip install -r requirements.txt'
+                sh 'venv/bin/pip install -r requirements.txt'
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'python3 -m pytest -v'
+                sh 'venv/bin/pytest -v'
             }
         }
     }
