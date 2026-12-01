@@ -43,9 +43,10 @@ pipeline {
                     passwordVariable: 'DOCKER_PASSWORD'
                 )]) {
                     sh '''
-                        docker login -u "$DOCKER_USERNAME" --password-stdin <<< "$DOCKER_PASSWORD"
-                        docker tag flask-cicd-app:$BUILD_NUMBER dockerrajak/flask-cicd-app:$BUILD_NUMBER
-                        docker push dockerrajak/flask-cicd-app:$BUILD_NUMBER
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+                        docker tag flask-cicd-app:$BUILD_NUMBER $DOCKER_USERNAME/flask-cicd-app:$BUILD_NUMBER
+                        docker push $DOCKER_USERNAME/flask-cicd-app:$BUILD_NUMBER
+                        docker logout
                     '''
                 }
             }
