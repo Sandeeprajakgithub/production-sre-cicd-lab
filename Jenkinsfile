@@ -35,6 +35,19 @@ pipeline {
             }
         }
 
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    docker run --rm \
+                    -v /var/run/docker.sock:/var/run/docker.sock \
+                    aquasec/trivy:latest image \
+                    --severity CRITICAL \
+                    --exit-code 1 \
+                    flask-cicd-app:$BUILD_NUMBER
+                '''
+            }
+        }
+
         stage('Docker Push') {
             steps {
                 withCredentials([usernamePassword(
