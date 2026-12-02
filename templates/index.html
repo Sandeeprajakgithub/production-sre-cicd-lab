@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+        }
+
+        .calculator {
+            width: 340px;
+            padding: 25px;
+            border-radius: 20px;
+            background: #1e293b;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #display {
+            width: 100%;
+            height: 75px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #0f172a;
+            color: white;
+            font-size: 30px;
+            text-align: right;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #334155;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #475569;
+        }
+
+        .operator {
+            background: #f59e0b;
+            color: #111827;
+        }
+
+        .clear {
+            background: #ef4444;
+        }
+
+        .equal {
+            background: #22c55e;
+            grid-column: span 2;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h2>Smart Calculator</h2>
+
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="chooseOperator('%')">%</button>
+            <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="chooseOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="chooseOperator('-')">−</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="chooseOperator('+')">+</button>
+
+            <button onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentInput = "0";
+        let previousInput = null;
+        let operator = null;
+        let shouldReset = false;
+
+        const display = document.getElementById("display");
+
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        function appendNumber(number) {
+            if (shouldReset) {
+                currentInput = "0";
+                shouldReset = false;
+            }
+
+            if (number === "." && currentInput.includes(".")) {
+                return;
+            }
+
+            if (currentInput === "0" && number !== ".") {
+                currentInput = number;
+            } else {
+                currentInput += number;
+            }
+
+            updateDisplay();
+        }
+
+        function chooseOperator(selectedOperator) {
+            if (selectedOperator === "%") {
+                currentInput = String(Number(currentInput) / 100);
+                updateDisplay();
+                return;
+            }
+
+            if (operator !== null && !shouldReset) {
+                calculate();
+            }
+
+            previousInput = Number(currentInput);
+            operator = selectedOperator;
+            shouldReset = true;
+        }
+
+        function calculate() {
+            if (operator === null || previousInput === null) {
+                return;
+            }
+
+            const current = Number(currentInput);
+            let result;
+
+            switch (operator) {
+                case "+":
+                    result = previousInput + current;
+                    break;
+                case "-":
+                    result = previousInput - current;
+                    break;
+                case "*":
+                    result = previousInput * current;
+                    break;
+                case "/":
+                    if (current === 0) {
+                        currentInput = "Cannot divide by zero";
+                        operator = null;
+                        previousInput = null;
+                        shouldReset = true;
+                        updateDisplay();
+                        return;
+                    }
+                    result = previousInput / current;
+                    break;
+            }
+
+            currentInput = String(Number(result.toPrecision(12)));
+            operator = null;
+            previousInput = null;
+            shouldReset = true;
+
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = "0";
+            previousInput = null;
+            operator = null;
+            shouldReset = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (shouldReset) {
+                return;
+            }
+
+            currentInput = currentInput.length > 1
+                ? currentInput.slice(0, -1)
+                : "0";
+
+            updateDisplay();
+        }
+    </script>
+
+</body>
+</html>
