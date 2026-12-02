@@ -79,19 +79,44 @@ pipeline {
             }
         }
 
-        stage('EC2 SSH Connectivity Test') {
+        // stage('EC2 SSH Connectivity Test') {
+        //     steps {
+        //         withCredentials([file(
+        //             credentialsId: 'ec2-ssh-key',
+        //             variable: 'SSH_KEY'
+        //         )]) {
+        //             sh '''
+        //                 chmod 600 "$SSH_KEY"
+
+        //                 ssh -o StrictHostKeyChecking=accept-new \
+        //                     -i "$SSH_KEY" \
+        //                     ubuntu@13.235.79.246 \
+        //                     "echo EC2 connection successful"
+        //             '''
+        //         }
+        //     }
+        // }
+        stage('Deploy to EC2') {
             steps {
                 withCredentials([file(
                     credentialsId: 'ec2-ssh-key',
                     variable: 'SSH_KEY'
                 )]) {
                     sh '''
-                        chmod 600 "$SSH_KEY"
-
                         ssh -o StrictHostKeyChecking=accept-new \
                             -i "$SSH_KEY" \
-                            ubuntu@13.235.79.246 \
-                            "echo EC2 connection successful"
+                            ubuntu@13.235.79.246 '
+                                sudo docker pull dockerrajak/flask-cicd-app:'"$BUILD_NUMBER"'
+
+                                sudo docker stop flask-cicd-app || true
+                                sudo docker rm flask-cicd-app || true
+
+                                sudo docker run -d \
+                                    --name flask-cicd-app \
+                                    --restart unless-stopped \
+                                    -p 5000:5000 \
+                                    dockerrajak/flask-cicd-app:'"$BUILD_NUMBER"'
+                            '
                     '''
                 }
             }
