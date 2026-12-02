@@ -79,6 +79,24 @@ pipeline {
             }
         }
 
+        stage('EC2 SSH Connectivity Test') {
+            steps {
+                withCredentials([file(
+                    credentialsId: 'ec2-ssh-key',
+                    variable: 'SSH_KEY'
+                )]) {
+                    sh '''
+                        chmod 600 "$SSH_KEY"
+
+                        ssh -o StrictHostKeyChecking=accept-new \
+                            -i "$SSH_KEY" \
+                            ubuntu@13.235.79.246 \
+                            "echo EC2 connection successful"
+                    '''
+                }
+            }
+        }
+
         stage('Docker Push') {
             steps {
                 withCredentials([usernamePassword(
