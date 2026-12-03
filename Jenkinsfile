@@ -123,7 +123,7 @@ pipeline {
                     sh '''
                         ssh -o StrictHostKeyChecking=accept-new \
                             -i "$SSH_KEY" \
-                            ubuntu@13.235.79.246 '
+                            ubuntu@15.252.108.253 '
                                 sudo docker pull dockerrajak/flask-cicd-app:'"$BUILD_NUMBER"'
 
                                 sudo docker stop flask-cicd-app || true
